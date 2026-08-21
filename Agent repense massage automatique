@@ -1,0 +1,65 @@
+name: Auto Responder Agent - UAPfivenews
+
+on:
+  issues:
+    types: [opened, reopened]
+  pull_request:
+    types: [opened, reopened]
+
+jobs:
+  auto_respond:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+      contents: read
+
+    steps:
+      - name: Auto respond to issues
+        if: github.event_name == 'issues' && github.event.action == 'opened'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `👋 **Bienvenue sur UAPfivenews !**\n\nMerci beaucoup pour votre contribution ! 🙏\n\n✅ Votre issue a été reçue et enregistrée.\n\n📋 **Prochaines étapes :**\n- Notre équipe examinera votre demande\n- Vous recevrez une réponse dans les 24-48h\n- Nous vous tiendrons informé de la progression\n\n💡 **Astuce :** Assurez-vous que votre issue inclut :\n- Une description claire du problème\n- Les étapes pour le reproduire\n- Les résultats attendus vs actuels\n\nMerci ! 🚀`
+            });
+
+      - name: Auto respond to pull requests
+        if: github.event_name == 'pull_request' && github.event.action == 'opened'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.pulls.createReview({
+              pull_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `👋 **Merci pour cette Pull Request !** 🎉\n\n✅ Votre PR a été reçue et sera examinée attentivement.\n\n📋 **Checklist de révision :**\n- ✓ Code clair et bien documenté\n- ✓ Tests inclus\n- ✓ Pas de conflits\n- ✓ Respecte les guidelines du projet\n\n⏱️ **Timeline :**\n- Révision du code : 24-48h\n- Retours et suggestions\n- Fusion une fois approuvé\n\n💬 N'hésitez pas à répondre à nos questions !\n\nMerci pour votre contribution à UAPfivenews ! 🚀`,
+              event: 'COMMENT'
+            });
+
+      - name: Add labels to issues
+        if: github.event_name == 'issues'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['UAPfivenews', 'needs-review', 'auto-responded']
+            });
+
+      - name: Add labels to pull requests
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['UAPfivenews', 'needs-review', 'auto-responded']
+            });
